@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NetPulse</string>
+    <string name="app_subtitle">Fast DNS &amp; Network Stability</string>
+    <string name="settings_title">Settings</string>
+
+    <string name="channel_service_name">Fast DNS Tunnel</string>
+    <string name="channel_service_desc">Silent status notification while NetPulse optimizes DNS lookups</string>
+    <string name="channel_alerts_name">Connection Alerts</string>
+    <string name="channel_alerts_desc">Alerts for weak signal or dropped internet</string>
+
+    <string name="notif_title_active">NetPulse Active • %1$s</string>
+    <string name="notif_text_active">Local Fast DNS (%1$s) • Zero data rerouting</string>
+    <string name="action_disconnect">Disconnect</string>
+
+    <string name="status_idle">Monitoring Only</string>
+    <string name="status_active">Protected • Fast DNS</string>
+    <string name="status_offline">Offline</string>
+
+    <string name="btn_tap_connect">Tap to Connect</string>
+    <string name="btn_tap_disconnect">Tap to Disconnect</string>
+    <string name="auto_connect_label">Auto-Connect Mode</string>
+    <string name="auto_connect_sub">Enable Fast DNS when network returns or phone restarts</string>
+
+    <string name="label_latency">Latency</string>
+    <string name="label_signal">Signal</string>
+    <string name="label_loss">Packet Loss</string>
+    <string name="label_cache">DNS Cache</string>
+
+    <string name="dns_section">DNS Resolver</string>
+    <string name="btn_speed_test">Test Speed</string>
+    <string name="btn_check_now">Check Now</string>
+    <string name="btn_flush_dns">Flush Cache</string>
+
+    <string name="shortcuts_section">Quick Recovery Tools</string>
+    <string name="shortcut_mobile">Mobile Net</string>
+    <string name="shortcut_wifi">Wi-Fi</string>
+    <string name="shortcut_private_dns">Private DNS</string>
+    <string name="shortcut_data_saver">Data Saver</string>
+    <string name="shortcut_battery">Battery</string>
+
+    <string name="log_section">Activity Log</string>
+    <string name="clear">Clear</string>
+    <string name="honesty_note">NetPulse reduces DNS lookup lag &amp; monitors stability. It never routes your traffic through third-party VPN servers and does not fake tower signal boosts.</string>
+    <string name="private_dns_tip">Android Private DNS (%1$s) is active and bypasses port 53 UDP. Set it to Off or Automatic for NetPulse DNS caching.</string>
+</resources>
