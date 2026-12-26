@@ -3,9 +3,13 @@ name: Build NetPulse APK
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -39,8 +43,29 @@ jobs:
       - name: Run Unit Tests & Build Release APK
         run: gradle testDebugUnitTest assembleRelease --no-daemon
 
+      - name: Prepare Release APK
+        run: cp app/build/outputs/apk/release/app-release.apk NetPulse-release.apk
+
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: NetPulse-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: NetPulse-release.apk
+
+      - name: Publish GitHub Release (on version tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: NetPulse ${{ github.ref_name }} (Lightweight Release)
+          generate_release_notes: true
+          body: |
+            Lightweight, low-battery Android Fast DNS & Network Stability app (**Android 8.0+ / API 26–35**).
+
+            ### Install on Android
+            1. Download **NetPulse-release.apk** below.
+            2. Open it in **File Manager / Downloads** and allow **Install unknown apps** if prompted.
+            3. Open **NetPulse** → tap **CONNECT** → approve local **VPN** request (no external servers used).
+            4. Optional: Enable **Auto-Connect Mode** and set **Battery → Unrestricted** (especially on Xiaomi/Oppo/Vivo/Samsung).
+
+            *Note: Signed with a dev/debug key for direct sideloading, so Play Protect may show an unrecognized-app prompt.*
+          files: NetPulse-release.apk
