@@ -57,31 +57,25 @@ object SystemShortcuts {
         )
     }
 
-    @SuppressLint("BatteryLife")
     fun requestBatteryExemption(context: Context) {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        val alreadyIgnoring = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            pm?.isIgnoringBatteryOptimizations(context.packageName) == true
-        } else {
-            true
-        }
-        if (alreadyIgnoring) {
-            launchFirstAvailable(
-                context,
-                listOf(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)),
-                "Already unrestricted for background efficiency"
-            )
-            return
-        }
-        val direct = Intent(
-            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        val appDetails = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             Uri.parse("package:${context.packageName}")
         )
         launchFirstAvailable(
             context,
-            listOf(direct, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)),
+            listOf(
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+                appDetails,
+                Intent(Settings.ACTION_SETTINGS)
+            ),
             "Could not open battery settings"
         )
+    }
+
+    fun openPrivacyPolicy(context: Context, url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        launchFirstAvailable(context, listOf(intent), "Could not open Privacy Policy")
     }
 
     fun isBatteryUnrestricted(context: Context): Boolean {

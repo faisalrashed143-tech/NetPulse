@@ -22,7 +22,7 @@ class AutoConnectReceiver : BroadcastReceiver() {
         }
 
         val prefs = PrefsManager(context)
-        if (!prefs.autoConnect) return
+        if (!prefs.autoConnect || !prefs.vpnConsentAccepted) return
 
         // Only auto-start if user already approved VPN permission before
         if (VpnService.prepare(context) == null) {

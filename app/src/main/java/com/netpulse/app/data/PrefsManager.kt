@@ -40,6 +40,10 @@ class PrefsManager(context: Context) {
         get() = prefs.getBoolean(KEY_ROMAN_URDU, false)
         set(value) = prefs.edit().putBoolean(KEY_ROMAN_URDU, value).apply()
 
+    var vpnConsentAccepted: Boolean
+        get() = prefs.getBoolean(KEY_VPN_CONSENT, false)
+        set(value) = prefs.edit().putBoolean(KEY_VPN_CONSENT, value).apply()
+
     fun activePreset(): DnsPreset =
         DnsPresets.resolve(selectedDnsId, customPrimaryIp, customSecondaryIp)
 
@@ -53,5 +57,6 @@ class PrefsManager(context: Context) {
         private const val KEY_WEAK_ALERTS = "weak_signal_alerts"
         private const val KEY_WATCHDOG_INTERVAL = "watchdog_interval_sec"
         private const val KEY_ROMAN_URDU = "use_roman_urdu"
+        private const val KEY_VPN_CONSENT = "vpn_consent_accepted"
     }
 }

@@ -43,4 +43,11 @@
     <string name="clear">Clear</string>
     <string name="honesty_note">NetPulse reduces DNS lookup lag &amp; monitors stability. It never routes your traffic through third-party VPN servers and does not fake tower signal boosts.</string>
     <string name="private_dns_tip">Android Private DNS (%1$s) is active and bypasses port 53 UDP. Set it to Off or Automatic for NetPulse DNS caching.</string>
+    <string name="privacy_policy_url">https://faisalrashed143-tech.github.io/NetPulse/</string>
+    <string name="vpn_disclosure_title">Local DNS &amp; VpnService Disclosure</string>
+    <string name="vpn_disclosure_body">NetPulse uses Android\'s VpnService strictly on your device to handle DNS lookups (UDP port 53 routed via 10.10.0.1/32).\n\n• Regular app traffic (video, calls, downloads, browsing) bypasses the tunnel completely.\n• DNS queries are sent only to your chosen DNS resolver (e.g., Cloudflare, Google, Quad9, AdGuard, or your custom IP).\n• NetPulse does NOT collect, log, sell, or send your data to any NetPulse or third-party analytics servers.\n• You can disconnect at any time from the app or notification.\n\nDo you agree to enable the local Fast DNS tunnel?</string>
+    <string name="vpn_disclosure_body_ur">NetPulse sirf aap ke phone ke andar Android ki VpnService use karta hai taake DNS lookups (port 53 via 10.10.0.1/32) tez aur stable rahein.\n\n• Baqi tamam traffic (video, calls, downloads, browsing) is tunnel se nahi guzarta.\n• DNS queries sirf aap ke chune hue DNS resolver (Cloudflare, Google, Quad9, AdGuard, ya custom IP) par jati hain.\n• NetPulse koi data jama, log ya kisi apnay server par nahi bhejta.\n• Aap kisi bhi waqt app ya notification se band kar sakte hain.\n\nKya aap local Fast DNS tunnel on karne se razamand hain?</string>
+    <string name="action_agree_continue">I Agree &amp; Continue</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_privacy_policy">Privacy Policy</string>
 </resources>

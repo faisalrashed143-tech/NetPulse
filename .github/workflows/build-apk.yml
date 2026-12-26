@@ -1,4 +1,4 @@
-name: Build NetPulse APK
+name: Build NetPulse APK & AAB
 
 on:
   push:
@@ -25,49 +25,71 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Accept Android SDK licenses & install API 35
+      - name: Accept Android SDK licenses & install API 36
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
 
-      - name: Ensure signing keystore exists
+      - name: Configure signing keystore (Play upload secret or dev fallback)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            mkdir -p "$HOME/.android"
-            keytool -genkey -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/netpulse-upload.jks"
+            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/netpulse-upload.jks" >> "$GITHUB_ENV"
+            echo "mode=play-upload" >> "$GITHUB_OUTPUT"
+          else
+            if [ ! -f "$HOME/.android/debug.keystore" ]; then
+              mkdir -p "$HOME/.android"
+              keytool -genkey -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            echo "mode=dev-sideload" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Run Unit Tests & Build Release APK
-        run: gradle testDebugUnitTest assembleRelease --no-daemon
+      - name: Run Unit Tests, Build Release APK & Play Store AAB
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: gradle testDebugUnitTest assembleRelease bundleRelease --no-daemon
 
-      - name: Prepare Release APK
-        run: cp app/build/outputs/apk/release/app-release.apk NetPulse-release.apk
+      - name: Prepare Release Artifacts
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk NetPulse-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab NetPulse-release.aab
 
-      - name: Upload Release APK Artifact
+      - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: NetPulse-release-apk
-          path: NetPulse-release.apk
+          name: NetPulse-release-outputs
+          path: |
+            NetPulse-release.apk
+            NetPulse-release.aab
 
       - name: Publish GitHub Release (on version tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: NetPulse ${{ github.ref_name }} (Lightweight Release)
+          name: NetPulse ${{ github.ref_name }} (Play-Ready Release)
           generate_release_notes: true
           body: |
-            Lightweight, low-battery Android Fast DNS & Network Stability app (**Android 8.0+ / API 26–35**).
+            Lightweight, low-battery Android Fast DNS & Network Stability app (**Android 8.0–16 / targetSdk 36**).
 
-            ### Install on Android
-            1. Download **NetPulse-release.apk** below.
-            2. Open it in **File Manager / Downloads** and allow **Install unknown apps** if prompted.
-            3. Open **NetPulse** → tap **CONNECT** → approve local **VPN** request (no external servers used).
-            4. Optional: Enable **Auto-Connect Mode** and set **Battery → Unrestricted** (especially on Xiaomi/Oppo/Vivo/Samsung).
+            ### Downloads
+            - **`NetPulse-release.apk`** — Direct install on Android phones.
+            - **`NetPulse-release.aab`** — Google Play Store Android App Bundle (signed mode: `${{ steps.signing.outputs.mode }}`).
 
-            *Note: Signed with a dev/debug key for direct sideloading, so Play Protect may show an unrecognized-app prompt.*
-          files: NetPulse-release.apk
+            ### What's New in ${{ github.ref_name }}
+            - Upgraded `compileSdk` / `targetSdk` to **Android 16 (API 36)** per Google Play 2026 requirements.
+            - Removed restricted `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission.
+            - Added standalone in-app **`VpnService` Prominent Disclosure & Consent dialog** (English & Roman Urdu).
+            - Added hosted Privacy Policy (`docs/index.html`) and `PLAY_STORE_CHECKLIST.md`.
+          files: |
+            NetPulse-release.apk
+            NetPulse-release.aab

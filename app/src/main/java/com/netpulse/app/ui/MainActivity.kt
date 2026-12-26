@@ -206,6 +206,38 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun connectFastDns() {
+        if (!prefs.vpnConsentAccepted) {
+            showVpnDisclosureDialog()
+            return
+        }
+        launchVpnPrepare()
+    }
+
+    private fun showVpnDisclosureDialog() {
+        val body = if (prefs.useRomanUrdu) {
+            getString(R.string.vpn_disclosure_body_ur)
+        } else {
+            getString(R.string.vpn_disclosure_body)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.vpn_disclosure_title)
+            .setMessage(body)
+            .setCancelable(false)
+            .setPositiveButton(R.string.action_agree_continue) { _, _ ->
+                prefs.vpnConsentAccepted = true
+                EventLog.add("VpnService local DNS disclosure accepted", LogSeverity.INFO)
+                launchVpnPrepare()
+            }
+            .setNeutralButton(R.string.action_privacy_policy) { _, _ ->
+                SystemShortcuts.openPrivacyPolicy(this, getString(R.string.privacy_policy_url))
+            }
+            .setNegativeButton(R.string.action_cancel) { _, _ ->
+                EventLog.add("Local DNS disclosure declined — monitoring only", LogSeverity.INFO)
+            }
+            .show()
+    }
+
+    private fun launchVpnPrepare() {
         val prepareIntent = VpnService.prepare(this)
         if (prepareIntent != null) {
             vpnPermissionLauncher.launch(prepareIntent)

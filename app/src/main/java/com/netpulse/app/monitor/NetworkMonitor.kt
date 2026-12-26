@@ -150,9 +150,10 @@ class NetworkMonitor(private val context: Context) {
             }
             lastKind = snap.kind
 
-            // Auto-connect Fast DNS only if enabled & permission already granted once
+            // Auto-connect Fast DNS only if enabled, disclosure accepted, & OS permission granted
             if (snap.connected &&
                 prefs.autoConnect &&
+                prefs.vpnConsentAccepted &&
                 !FastDnsVpnService.statsFlow.value.isRunning &&
                 VpnService.prepare(appContext) == null
             ) {

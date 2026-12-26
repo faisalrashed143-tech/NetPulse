@@ -90,6 +90,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnBatteryAllow.setOnClickListener {
             SystemShortcuts.requestBatteryExemption(this)
         }
+
+        binding.rowPrivacyPolicy.setOnClickListener {
+            SystemShortcuts.openPrivacyPolicy(this, getString(R.string.privacy_policy_url))
+        }
     }
 
     override fun onResume() {
